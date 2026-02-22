@@ -5,6 +5,14 @@ import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
+
+# ✅ LOAD MODEL ONLY ONCE (ADD HERE)
+@st.cache_resource
+def load_model():
+    return pickle.load(open("bike_model.pkl", "rb"))
+
+model = load_model()
+
 # ─────────────────────────────────────────────
 #  PAGE CONFIG
 # ─────────────────────────────────────────────
@@ -432,12 +440,22 @@ elif "Predict" in page:
 
     # ── RIGHT: Results panel ───────────────────
     with col_results:
-        features = np.array([[season, yr, month, holiday, workingday,
-                               weather, temp, atemp, humidity, windspeed, hour]])
+        features = pd.DataFrame({
+    "season": [season],
+    "yr": [yr],
+    "mnth": [month],
+    "holiday": [holiday],
+    "workingday": [workingday],
+    "weathersit": [weather],
+    "temp": [temp],
+    "atemp": [atemp],
+    "hum": [humidity],
+    "windspeed": [windspeed],
+    "hr": [hour]
+})
 
         if predict_btn:
             try:
-                model    = pickle.load(open("bike_model.pkl", "rb"))
                 pred_raw = model.predict(features)[0]
 
                 # Smart detection of model output type:
